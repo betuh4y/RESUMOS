@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caderno de Estudos Jurídicos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Lora:ital,wght@0,400;0,500;1,400&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0c0e18;
+        --sidebar-bg: #080a12;
+        --card-bg: #111422;
+        --card-hover: #161928;
+        --border: #1e2338;
+        --border-light: #252a42;
+        --gold: #c9a84c;
+        --gold-light: #e8c97a;
+        --gold-dim: #7a6230;
+        --text: #dde0f0;
+        --text-muted: #6b7299;
+        --text-faint: #3a3f5c;
+        --red: #e05c6a;
+        --red-dim: #4a1a20;
+        --green: #4ecb8a;
+        --tag-bg: #1a1f36;
+        --scrollbar: #1e2338;
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: 'Lora', serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      ::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar);
+        border-radius: 3px;
+      }
+
+      /* LOADING */
+      #loadingScreen {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        z-index: 9999;
+        transition: opacity 0.4s ease;
+      }
+
+      #loadingScreen.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid var(--border);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading-logo {
+        font-family: 'Playfair Display', serif;
+        font-size: 24px;
+        color: var(--gold-light);
+      }
+
+      .loading-text {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        color: var(--text-faint);
+        text-transform: uppercase;
+      }
+
+      /* SIDEBAR */
+      #sidebar {
+        width: 280px;
+        min-width: 280px;
+        background: var(--sidebar-bg);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .sidebar-header {
+        padding: 28px 22px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .logo-icon {
+        width: 34px;
+        height: 34px;
+        background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      .logo-text {
+        font-family: 'Playfair Display', serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.2;
+      }
+
+      .logo-sub {
+        font-size: 10px;
+        color: var(--text-muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .sync-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: 5px;
+        vertical-align: middle;
+        background: var(--green);
+        box-shadow: 0 0 6px var(--green);
+      }
+
+      .sync-dot.offline {
+        background: var(--red);
+        box-shadow: 0 0 6px var(--red);
+      }
+
+      .sync-dot.syncing {
+        background: var(--gold);
+        box-shadow: 0 0 6px var(--gold);
+        animation: pulse 1s ease infinite;
+      }
+
+      @keyframes pulse {
+
+        0%,
+        100% {
+          opacity: 1
+        }
+
+        50% {
+          opacity: 0.25
+        }
+      }
+
+      .search-box {
+        position: relative;
+      }
+
+      .search-box input {
+        width: 100%;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 12px 9px 36px;
+        color: var(--text);
+        font-family: 'Lora', serif;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .search-box input:focus {
+        border-color: var(--gold-dim);
+      }
+
+      .search-box input::placeholder {
+        color: var(--text-faint);
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-faint);
+        font-size: 13px;
+        pointer-events: none;
+      }
+
+      .sidebar-categories {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 0;
+      }
+
+      .section-label {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--text-faint);
+        padding: 6px 22px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .category-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 22px;
+        cursor: pointer;
+        border-left: 2px solid transparent;
+        transition: all 0.15s;
+      }
+
+      .category-item:hover {
+        background: var(--card-bg);
+      }
+
+      .category-item.active {
+        background: var(--card-bg);
+        border-left-color: var(--gold);
+      }
+
+      .cat-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .cat-name {
+        flex: 1;
+        font-size: 13.5px;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .category-item.active .cat-name {
+        color: var(--gold-light);
+      }
+
+      .cat-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: var(--text-faint);
+        background: var(--tag-bg);
+        padding: 1px 6px;
+        border-radius: 10px;
+        flex-shrink: 0;
+      }
+
+      .cat-del {
+        opacity: 0;
+        background: none;
+        border: none;
+        color: var(--red);
+        cursor: pointer;
+        font-size: 14px;
+        padding: 2px 4px;
+        border-radius: 4px;
+        transition: opacity 0.15s;
+        line-height: 1;
+      }
+
+      .category-item:hover .cat-del {
+        opacity: 1;
+      }
+
+      .sidebar-footer {
+        padding: 16px 22px;
+        border-top: 1px solid var(--border);
+      }
+
+      .btn-new-cat {
+        width: 100%;
+        background: linear-gradient(135deg, var(--gold-dim), #5a4520);
+        border: 1px solid var(--gold-dim);
+        border-radius: 8px;
+        color: var(--gold-light);
+        font-family: 'Lora', serif;
+        font-size: 13px;
+        padding: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s;
+      }
+
+      .btn-new-cat:hover {
+        background: linear-gradient(135deg, #7a6230, #6a5228);
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      /* MAIN */
+      #main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      #topbar {
+        padding: 20px 32px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--bg);
+        flex-shrink: 0;
+      }
+
+      .topbar-title {
+        flex: 1;
+      }
+
+      .topbar-title h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--gold-light);
+        line-height: 1.2;
+      }
+
+      .topbar-title p {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+        letter-spacing: 0.05em;
+        margin-top: 2px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-family: 'Lora', serif;
+        font-size: 13px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.2s;
+        font-weight: 500;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--gold-dim), #5a4520);
+        border-color: var(--gold-dim);
+        color: var(--gold-light);
+      }
+
+      .btn-primary:hover {
+        background: linear-gradient(135deg, #7a6230, #6a5228);
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+
+      .btn-ghost {
+        background: var(--card-bg);
+        border-color: var(--border);
+        color: var(--text-muted);
+      }
+
+      .btn-ghost:hover {
+        border-color: var(--border-light);
+        color: var(--text);
+      }
+
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      #content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 28px 32px;
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .empty-icon {
+        font-size: 56px;
+        opacity: 0.3;
+      }
+
+      .empty-state h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .empty-state p {
+        color: var(--text-faint);
+        font-size: 14px;
+        max-width: 340px;
+      }
+
+      .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .note-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .note-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3px;
+        height: 100%;
+        background: var(--card-color, var(--gold-dim));
+        opacity: 0.7;
+      }
+
+      .note-card:hover {
+        background: var(--card-hover);
+        border-color: var(--border-light);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      }
+
+      .note-card.important::before {
+        background: var(--gold);
+        opacity: 1;
+      }
+
+      .note-card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .note-card-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+        line-height: 1.3;
+        flex: 1;
+      }
+
+      .note-card-actions {
+        display: flex;
+        gap: 4px;
+        opacity: 0;
+        transition: opacity 0.15s;
+        flex-shrink: 0;
+      }
+
+      .note-card:hover .note-card-actions {
+        opacity: 1;
+      }
+
+      .icon-btn {
+        background: none;
+        border: none;
+        padding: 4px 6px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--text-muted);
+        transition: all 0.15s;
+        line-height: 1;
+      }
+
+      .icon-btn:hover {
+        background: var(--tag-bg);
+        color: var(--text);
+      }
+
+      .icon-btn.danger:hover {
+        color: var(--red);
+        background: var(--red-dim);
+      }
+
+      .icon-btn.star.active {
+        color: var(--gold);
+      }
+
+      .note-preview {
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.6;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .note-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 2px;
+      }
+
+      .tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        background: var(--tag-bg);
+        color: var(--text-muted);
+        padding: 2px 8px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+      }
+
+      .tag.important {
+        background: rgba(201, 168, 76, 0.1);
+        color: var(--gold);
+        border-color: var(--gold-dim);
+      }
+
+      .note-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+      }
+
+      .note-date {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: var(--text-faint);
+      }
+
+      /* MODAL */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        animation: fadeIn 0.2s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0
+        }
+
+        to {
+          opacity: 1
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px)
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0)
+        }
+      }
+
+      .modal {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 16px;
+        padding: 28px;
+        width: 90%;
+        max-width: 660px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.25s ease;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      }
+
+      .modal.wide {
+        max-width: 820px;
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+
+      .modal-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--gold-light);
+      }
+
+      .modal-close {
+        background: var(--tag-bg);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 18px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+      }
+
+      .modal-close:hover {
+        color: var(--text);
+        border-color: var(--border-light);
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      .form-label {
+        display: block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 7px;
+      }
+
+      .form-input,
+      .form-textarea {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 11px 14px;
+        color: var(--text);
+        font-family: 'Lora', serif;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      .form-input:focus,
+      .form-textarea:focus {
+        border-color: var(--gold-dim);
+      }
+
+      .form-input::placeholder,
+      .form-textarea::placeholder {
+        color: var(--text-faint);
+      }
+
+      .form-textarea {
+        min-height: 220px;
+        resize: vertical;
+        line-height: 1.7;
+      }
+
+      .color-picker {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+
+      .color-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.15s;
+      }
+
+      .color-swatch.selected {
+        border-color: white;
+        transform: scale(1.2);
+      }
+
+      .form-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .read-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--gold-light);
+        line-height: 1.3;
+        margin-bottom: 8px;
+      }
+
+      .read-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+
+      .read-body {
+        font-size: 15.5px;
+        line-height: 1.85;
+        color: var(--text);
+        white-space: pre-wrap;
+        font-family: 'Lora', serif;
+      }
+
+      .read-body mark {
+        background: rgba(201, 168, 76, 0.2);
+        color: var(--gold-light);
+        padding: 1px 3px;
+        border-radius: 3px;
+      }
+
+      .read-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        justify-content: flex-end;
+      }
+
+      .stats-bar {
+        display: flex;
+        gap: 20px;
+        padding: 14px 32px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(8, 10, 18, 0.5);
+        flex-shrink: 0;
+      }
+
+      .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--text-faint);
+      }
+
+      .stat-num {
+        color: var(--gold);
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .review-progress {
+        height: 3px;
+        background: var(--border);
+        border-radius: 2px;
+        margin-bottom: 28px;
+        overflow: hidden;
+      }
+
+      .review-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+        border-radius: 2px;
+        transition: width 0.3s ease;
+      }
+
+      .filter-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+
+      .filter-btn {
+        background: var(--tag-bg);
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        cursor: pointer;
+        letter-spacing: 0.05em;
+        transition: all 0.15s;
+      }
+
+      .filter-btn.active {
+        background: rgba(201, 168, 76, 0.12);
+        border-color: var(--gold-dim);
+        color: var(--gold-light);
+      }
+
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 24px 0;
+      }
+
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-size: 13px;
+        color: var(--text);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        gap: 8px;
+      }
+
+      #toast.show {
+        display: flex;
+      }
+
+      #toast.success .toast-icon {
+        color: var(--green);
+      }
+
+      #toast.error .toast-icon {
+        color: var(--red);
+      }
+    </style>
+    <script type="text/javascript" src="./index.js" defer=""></script>
+    <link rel="stylesheet" href="./index.css">
+  </head>
+
+  <body>
+
+    <div id="loadingScreen">
+      <div class="loading-logo">⚖️ Caderno Jurídico</div>
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingMsg">Conectando ao Firebase…</div>
+    </div>
+
+    <div id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="logo-icon">⚖️</div>
+          <div>
+            <div class="logo-text">Caderno Jurídico <span class="sync-dot syncing" id="syncDot"></span></div>
+            <div class="logo-sub">Firebase · Sync em tempo real</div>
+          </div>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Buscar anotações..." oninput="handleSearch()">
+        </div>
+      </div>
+      <div class="sidebar-categories" id="categoryList">
+        <div class="section-label">Categorias</div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn-new-cat" onclick="openNewCategoryModal()">＋ Nova Categoria</button>
+      </div>
+    </div>
+
+    <div id="main">
+      <div id="topbar">
+        <div class="topbar-title">
+          <h1 id="mainTitle">Selecione uma Categoria</h1>
+          <p id="mainSub">← Escolha uma categoria na barra lateral</p>
+        </div>
+        <div class="topbar-actions" id="topActions" style="display:none">
+          <button class="btn btn-ghost" onclick="openReviewMode()">📖 Revisar</button>
+          <button class="btn btn-primary" onclick="openNewNoteModal()">＋ Nova Anotação</button>
+        </div>
+      </div>
+      <div class="stats-bar" id="statsBar" style="display:none">
+        <div class="stat-item"><span class="stat-num" id="statTotal">0</span> anotações</div>
+        <div class="stat-item"><span class="stat-num" id="statImportant">0</span> importantes</div>
+        <div class="stat-item"><span class="stat-num" id="statToday">0</span> hoje</div>
+      </div>
+      <div id="content">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">📚</div>
+          <h2>Seu caderno está vazio</h2>
+          <p>Crie categorias de estudo e adicione suas anotações para começar a organizar seu conhecimento jurídico.</p>
+        </div>
+        <div id="notesArea" style="display:none">
+          <div class="filter-row">
+            <button class="filter-btn active" onclick="setFilter('all',this)">Todas</button>
+            <button class="filter-btn" onclick="setFilter('important',this)">⭐ Importantes</button>
+            <button class="filter-btn" onclick="setFilter('recent',this)">🕐 Recentes</button>
+          </div>
+          <div class="notes-grid" id="notesGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"><span class="toast-icon">✓</span><span id="toastMsg"></span></div>
+
+    <!-- Firebase SDK v10 compat -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+    <script>
+      // ============================================================
+      // FIREBASE SETUP
+      // ============================================================
+      const firebaseConfig = {
+        apiKey: atob('QUl6YVN5REpCZEs5SS1qdGc5dWpUYzlYc3hyLWhuUGZrSWQ0d0lV'),
+        authDomain: atob('cGR2MS03NzYzMi5maXJlYmFzZWFwcC5jb20='),
+        databaseURL: atob('aHR0cHM6Ly9wZHYxLTc3NjMyLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbQ=='),
+        projectId: atob('cGR2MS03NzYzMg=='),
+        storageBucket: atob('cGR2MS03NzYzMi5maXJlYmFzZXN0b3JhZ2UuYXBw'),
+        messagingSenderId: atob('MjQ2MDMzNzkxMTE3'),
+        appId: atob('MToyNDYwMzM3OTExMTc6d2ViOjdiNzBiNTExZWE4ZDhjNWJhMWNhYzQ='),
+        measurementId: atob('Ry1OVEcxM1NHNlZN')
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.database();
+      const ROOT = 'caderno_estudos';
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      let data = {}; // snapshot local — atualizado pelo listener
+      let activeCat = null;
+      let currentFilter = 'all';
+      let searchQuery = '';
+      let selectedColor = '#c9a84c';
+
+      const COLORS = ['#c9a84c', '#4f7cff', '#4ecb8a', '#e05c6a', '#a78bfa', '#fb923c', '#22d3ee', '#f472b6'];
+
+      function uid() {
+        return db.ref().push().key;
+      }
+
+      function today() {
+        return new Date().toLocaleDateString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+      }
+
+      function isToday(d) {
+        return d === today();
+      }
+
+      // ============================================================
+      // SYNC INDICATOR
+      // ============================================================
+      let syncTimer = null;
+
+      function setSyncStatus(s) {
+        const dot = document.getElementById('syncDot');
+        if (!dot) return;
+        dot.className = 'sync-dot' + (s === 'online' ? '' : s === 'offline' ? ' offline' : ' syncing');
+      }
+
+      db.ref('.info/connected').on('value', snap =>
+        setSyncStatus(snap.val() ? 'online' : 'offline')
+      );
+
+      // ============================================================
+      // INIT — real-time listener
+      // ============================================================
+      function init() {
+        document.getElementById('loadingMsg').textContent = 'Carregando dados…';
+
+        db.ref(ROOT).on('value', snap => {
+          data = snap.val() || {};
+          hideLoading();
+          renderSidebar();
+          if (activeCat) {
+            if (data[activeCat]) renderMain();
+            else {
+              activeCat = null;
+              showEmptyState();
+            }
+          }
+        }, err => {
+          document.getElementById('loadingMsg').textContent = '❌ Erro: ' + err.message;
+          console.error(err);
+        });
+      }
+
+      function hideLoading() {
+        const el = document.getElementById('loadingScreen');
+        if (!el) return;
+        el.classList.add('hidden');
+        setTimeout(() => el.remove(), 450);
+      }
+
+      // ============================================================
+      // DB WRITE HELPERS
+      // ============================================================
+      async function dbSet(path, val) {
+        setSyncStatus('syncing');
+        await db.ref(`${ROOT}/${path}`).set(val);
+        setSyncStatus('online');
+      }
+      async function dbUpdate(path, val) {
+        setSyncStatus('syncing');
+        await db.ref(`${ROOT}/${path}`).update(val);
+        setSyncStatus('online');
+      }
+      async function dbRemove(path) {
+        setSyncStatus('syncing');
+        await db.ref(`${ROOT}/${path}`).remove();
+        setSyncStatus('online');
+      }
+
+      // ============================================================
+      // SIDEBAR
+      // ============================================================
+      function renderSidebar() {
+        const list = document.getElementById('categoryList');
+        list.innerHTML = '<div class="section-label">Categorias</div>';
+
+        const cats = Object.entries(data).filter(([id, cat]) => {
+          if (!searchQuery) return true;
+          const notes = Object.values(cat.notes || {});
+          return cat.name.toLowerCase().includes(searchQuery) ||
+            notes.some(n => (n.title || '').toLowerCase().includes(searchQuery) ||
+              (n.content || '').toLowerCase().includes(searchQuery));
+        });
+
+        if (!cats.length) {
+          list.innerHTML += `<div style="padding:20px 22px;color:var(--text-faint);font-size:13px">Nenhuma categoria</div>`;
+          return;
+        }
+
+        cats.forEach(([id, cat]) => {
+          const count = Object.keys(cat.notes || {}).length;
+          const div = document.createElement('div');
+          div.className = 'category-item' + (activeCat === id ? ' active' : '');
+          div.innerHTML = `
+      <div class="cat-dot" style="background:${cat.color}"></div>
+      <span class="cat-name">${cat.name}</span>
+      <span class="cat-count">${count}</span>
+      <button class="cat-del" onclick="deleteCategory(event,'${id}')" title="Excluir">✕</button>
+    `;
+          div.onclick = e => {
+            if (e.target.classList.contains('cat-del')) return;
+            selectCategory(id);
+          };
+          list.appendChild(div);
+        });
+      }
+
+      function selectCategory(id) {
+        activeCat = id;
+        currentFilter = 'all';
+        document.querySelectorAll('.filter-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+        renderSidebar();
+        renderMain();
+      }
+
+      function showEmptyState() {
+        document.getElementById('mainTitle').textContent = 'Selecione uma Categoria';
+        document.getElementById('mainSub').textContent = '← Escolha uma categoria na barra lateral';
+        document.getElementById('topActions').style.display = 'none';
+        document.getElementById('statsBar').style.display = 'none';
+        document.getElementById('emptyState').style.display = 'flex';
+        document.getElementById('notesArea').style.display = 'none';
+      }
+
+      // ============================================================
+      // MAIN / NOTES RENDER
+      // ============================================================
+      function renderMain() {
+        if (!activeCat || !data[activeCat]) return;
+        const cat = data[activeCat];
+        const notesObj = cat.notes || {};
+        const all = Object.entries(notesObj).map(([id, n]) => ({
+          ...n,
+          id
+        }));
+
+        document.getElementById('mainTitle').textContent = cat.name;
+        document.getElementById('mainSub').textContent =
+          `${all.length} anotações · ${all.filter(n=>n.important).length} importantes`;
+        document.getElementById('topActions').style.display = 'flex';
+        document.getElementById('statsBar').style.display = 'flex';
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('notesArea').style.display = 'block';
+
+        document.getElementById('statTotal').textContent = all.length;
+        document.getElementById('statImportant').textContent = all.filter(n => n.important).length;
+        document.getElementById('statToday').textContent = all.filter(n => isToday(n.date)).length;
+
+        let notes = [...all];
+        if (searchQuery) {
+          notes = notes.filter(n =>
+            (n.title || '').toLowerCase().includes(searchQuery) ||
+            (n.content || '').toLowerCase().includes(searchQuery));
+        }
+        if (currentFilter === 'important') notes = notes.filter(n => n.important);
+        else if (currentFilter === 'recent') notes = notes.sort((a, b) => (b._ts || 0) - (a._ts || 0)).slice(0, 10);
+        else notes.sort((a, b) => (b._ts || 0) - (a._ts || 0));
+
+        const grid = document.getElementById('notesGrid');
+        grid.innerHTML = '';
+
+        if (!notes.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text-faint);font-size:14px">
+      ${searchQuery ? 'Nenhuma anotação encontrada.' : 'Nenhuma anotação ainda. Clique em "+ Nova Anotação".'}
+    </div>`;
+          return;
+        }
+
+        notes.forEach(note => {
+          const card = document.createElement('div');
+          card.className = 'note-card' + (note.important ? ' important' : '');
+          card.style.setProperty('--card-color', cat.color);
+          const tags = Array.isArray(note.tags) ? note.tags : [];
+          const tagsHTML = tags.map(t => `<span class="tag">${t}</span>`).join('');
+          const starTag = note.important ? '<span class="tag important">⭐ Importante</span>' : '';
+
+          card.innerHTML = `
+      <div class="note-card-header">
+        <div class="note-card-title">${note.title}</div>
+        <div class="note-card-actions">
+          <button class="icon-btn star ${note.important?'active':''}" onclick="toggleImportant(event,'${note.id}')" title="Importante">⭐</button>
+          <button class="icon-btn" onclick="openEditNote(event,'${note.id}')" title="Editar">✏️</button>
+          <button class="icon-btn danger" onclick="deleteNote(event,'${note.id}')" title="Excluir">🗑️</button>
+        </div>
+      </div>
+      <div class="note-preview">${(note.content||'').replace(/\n/g,' ')}</div>
+      ${(tags.length||note.important)?`<div class="note-tags">${starTag}${tagsHTML}</div>`:''}
+      <div class="note-meta"><span class="note-date">📅 ${note.date}</span></div>
+    `;
+          card.onclick = e => {
+            if (e.target.closest('.note-card-actions')) return;
+            openReadModal(note.id);
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      // ============================================================
+      // FILTER / SEARCH
+      // ============================================================
+      function setFilter(f, btn) {
+        currentFilter = f;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderMain();
+      }
+
+      function handleSearch() {
+        searchQuery = document.getElementById('searchInput').value.toLowerCase();
+        renderSidebar();
+        if (activeCat) renderMain();
+      }
+
+      // ============================================================
+      // CATEGORY CRUD
+      // ============================================================
+      function openNewCategoryModal() {
+        selectedColor = COLORS[0];
+        showModal(`
+    <div class="modal-header">
+      <div class="modal-title">Nova Categoria</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome</label>
+      <input class="form-input" id="catName" placeholder="Ex: Maria da Penha, Direito Penal…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Cor</label>
+      <div class="color-picker">
+        ${COLORS.map((c,i)=>`<div class="color-swatch ${i===0?'selected':''}" style="background:${c}" onclick="selectColor('${c}',this)"></div>`).join('')}
+      </div>
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="createCategory()">Criar</button>
+    </div>
+  `);
+        setTimeout(() => document.getElementById('catName')?.focus(), 60);
+      }
+
+      function selectColor(color, el) {
+        selectedColor = color;
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+      }
+
+      async function createCategory() {
+        const name = document.getElementById('catName').value.trim();
+        if (!name) {
+          showToast('Digite o nome da categoria', 'error');
+          return;
+        }
+        const id = uid();
+        try {
+          await dbSet(id, {
+            name,
+            color: selectedColor,
+            notes: {}
+          });
+          closeModal();
+          activeCat = id;
+          showToast('Categoria criada! ✓', 'success');
+        } catch (e) {
+          showToast('Erro: ' + e.message, 'error');
+        }
+      }
+
+      async function deleteCategory(e, id) {
+        e.stopPropagation();
+        if (!confirm(`Excluir "${data[id]?.name}" e todas as anotações?`)) return;
+        try {
+          await dbRemove(id);
+          if (activeCat === id) {
+            activeCat = null;
+            showEmptyState();
+          }
+          showToast('Categoria excluída', 'success');
+        } catch (err) {
+          showToast('Erro: ' + err.message, 'error');
+        }
+      }
+
+      // ============================================================
+      // NOTE CRUD
+      // ============================================================
+      function openNewNoteModal(editId = null) {
+        if (!activeCat) return;
+        const isEdit = !!editId;
+        const note = isEdit ? (data[activeCat]?.notes || {})[editId] : null;
+        const tags = isEdit && note ? (Array.isArray(note.tags) ? note.tags : []).join(', ') : '';
+
+        showModal(`
+    <div class="modal-header">
+      <div class="modal-title">${isEdit ? 'Editar Anotação' : 'Nova Anotação'}</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Título</label>
+      <input class="form-input" id="noteTitle" placeholder="Título da anotação…" value="${isEdit&&note ? note.title.replace(/"/g,'&quot;') : ''}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Conteúdo — use **texto** para destacar</label>
+      <textarea class="form-textarea" id="noteContent" placeholder="Escreva seus pontos importantes, artigos, jurisprudência…">${isEdit&&note ? note.content : ''}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (vírgula p/ separar)</label>
+      <input class="form-input" id="noteTags" placeholder="Ex: Art. 7, Medidas, Jurisprudência" value="${tags}">
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:10px">
+      <input type="checkbox" id="noteImportant" ${isEdit&&note?.important?'checked':''} style="accent-color:var(--gold);width:16px;height:16px">
+      <label for="noteImportant" style="font-size:13px;color:var(--text-muted);cursor:pointer">⭐ Ponto importante</label>
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="${isEdit?`saveEditNote('${editId}')`:' saveNote()'}">${isEdit?'Salvar':'Adicionar'}</button>
+    </div>
+  `, 'wide');
+        setTimeout(() => document.getElementById('noteTitle')?.focus(), 60);
+      }
+
+      async function saveNote() {
+        const title = document.getElementById('noteTitle').value.trim();
+        const content = document.getElementById('noteContent').value.trim();
+        const tags = document.getElementById('noteTags').value.split(',').map(t => t.trim()).filter(Boolean);
+        const important = document.getElementById('noteImportant').checked;
+        if (!title) {
+          showToast('Digite o título', 'error');
+          return;
+        }
+        if (!content) {
+          showToast('Adicione o conteúdo', 'error');
+          return;
+        }
+        const id = uid();
+        const note = {
+          title,
+          content,
+          tags,
+          important,
+          date: today(),
+          _ts: Date.now()
+        };
+        try {
+          await dbSet(`${activeCat}/notes/${id}`, note);
+          closeModal();
+          showToast('Anotação adicionada! ✓', 'success');
+        } catch (e) {
+          showToast('Erro: ' + e.message, 'error');
+        }
+      }
+
+      async function saveEditNote(id) {
+        const title = document.getElementById('noteTitle').value.trim();
+        const content = document.getElementById('noteContent').value.trim();
+        const tags = document.getElementById('noteTags').value.split(',').map(t => t.trim()).filter(Boolean);
+        const important = document.getElementById('noteImportant').checked;
+        if (!title) {
+          showToast('Digite o título', 'error');
+          return;
+        }
+        const existing = (data[activeCat]?.notes || {})[id] || {};
+        try {
+          await dbUpdate(`${activeCat}/notes/${id}`, {
+            title,
+            content,
+            tags,
+            important,
+            date: existing.date || today(),
+            _ts: existing._ts || Date.now()
+          });
+          closeModal();
+          showToast('Anotação atualizada! ✓', 'success');
+        } catch (e) {
+          showToast('Erro: ' + e.message, 'error');
+        }
+      }
+
+      function openEditNote(e, id) {
+        e.stopPropagation();
+        openNewNoteModal(id);
+      }
+
+      async function deleteNote(e, id) {
+        e.stopPropagation();
+        if (!confirm('Excluir esta anotação?')) return;
+        try {
+          await dbRemove(`${activeCat}/notes/${id}`);
+          showToast('Anotação excluída', 'success');
+        } catch (err) {
+          showToast('Erro: ' + err.message, 'error');
+        }
+      }
+
+      async function toggleImportant(e, id) {
+        e.stopPropagation();
+        const note = (data[activeCat]?.notes || {})[id];
+        if (!note) return;
+        try {
+          await dbUpdate(`${activeCat}/notes/${id}`, {
+            important: !note.important
+          });
+        } catch (err) {
+          showToast('Erro: ' + err.message, 'error');
+        }
+      }
+
+      // ============================================================
+      // READ MODAL
+      // ============================================================
+      function openReadModal(id) {
+        const note = (data[activeCat]?.notes || {})[id];
+        if (!note) return;
+        const body = (note.content || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\*\*(.*?)\*\*/g, '<mark>$1</mark>');
+        const tags = Array.isArray(note.tags) ? note.tags : [];
+        const tagsH = tags.map(t => `<span class="tag">${t}</span>`).join('');
+
+        showModal(`
+    <div class="modal-header">
+      <div style="display:flex;gap:8px;align-items:center">
+        ${note.important?'<span style="font-size:16px">⭐</span>':''}
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)">${data[activeCat].name}</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="read-title">${note.title}</div>
+    <div class="read-meta">
+      <span class="note-date">📅 ${note.date}</span>
+      ${tagsH?`<div class="note-tags">${tagsH}</div>`:''}
+    </div>
+    <div class="read-body">${body}</div>
+    <div class="read-actions">
+      <button class="btn btn-ghost" onclick="closeModal();openEditNote({stopPropagation:()=>{}},'${id}')">✏️ Editar</button>
+      <button class="btn btn-primary" onclick="closeModal()">✓ Fechar</button>
+    </div>
+    <div style="margin-top:16px;padding:12px 16px;background:rgba(201,168,76,0.05);border-radius:8px;font-size:12px;color:var(--text-faint);font-family:'JetBrains Mono',monospace">
+      💡 Use **texto** entre asteriscos duplos para destacar pontos em dourado
+    </div>
+  `, 'wide');
+      }
+
+      // ============================================================
+      // REVIEW MODE
+      // ============================================================
+      let reviewNotes = [],
+        reviewIdx = 0;
+
+      function openReviewMode() {
+        if (!activeCat) return;
+        const all = Object.entries(data[activeCat]?.notes || {}).map(([id, n]) => ({
+          ...n,
+          id
+        }));
+        const imp = all.filter(n => n.important);
+        reviewNotes = (imp.length ? imp : all).sort(() => Math.random() - .5);
+        reviewIdx = 0;
+        if (!reviewNotes.length) {
+          showToast('Sem anotações para revisar', 'error');
+          return;
+        }
+        showReviewCard();
+      }
+
+      function showReviewCard() {
+        const note = reviewNotes[reviewIdx];
+        const pct = Math.round(((reviewIdx + 1) / reviewNotes.length) * 100);
+        const body = (note.content || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\*\*(.*?)\*\*/g, '<mark>$1</mark>');
+
+        showModal(`
+    <div class="modal-header">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:.1em">
+        📖 MODO REVISÃO · ${reviewIdx+1}/${reviewNotes.length}
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="review-progress"><div class="review-progress-bar" style="width:${pct}%"></div></div>
+    <div class="read-title">${note.title}</div>
+    <div class="divider"></div>
+    <div class="read-body">${body}</div>
+    <div class="read-actions">
+      <button class="btn btn-ghost" onclick="prevReview()" ${reviewIdx===0?'disabled':''}>← Anterior</button>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);line-height:2.5">${pct}% completo</span>
+      ${reviewIdx<reviewNotes.length-1
+        ?`<button class="btn btn-primary" onclick="nextReview()">Próxima →</button>`
+        :`<button class="btn btn-primary" onclick="closeModal();showToast('Revisão concluída! 🎉','success')">✓ Concluir</button>`}
+    </div>
+  `, 'wide');
+      }
+
+      function nextReview() {
+        reviewIdx++;
+        showReviewCard();
+      }
+
+      function prevReview() {
+        reviewIdx--;
+        showReviewCard();
+      }
+
+      // ============================================================
+      // MODAL SYSTEM
+      // ============================================================
+      function showModal(content, cls = '') {
+        closeModal();
+        const ov = document.createElement('div');
+        ov.className = 'modal-overlay';
+        ov.id = 'modalOverlay';
+        ov.innerHTML = `<div class="modal ${cls}">${content}</div>`;
+        ov.onclick = e => {
+          if (e.target === ov) closeModal();
+        };
+        document.body.appendChild(ov);
+        document.addEventListener('keydown', handleModalKey);
+      }
+
+      function handleModalKey(e) {
+        if (e.key === 'Escape') closeModal();
+      }
+
+      function closeModal() {
+        document.getElementById('modalOverlay')?.remove();
+        document.removeEventListener('keydown', handleModalKey);
+      }
+
+      // ============================================================
+      // TOAST
+      // ============================================================
+      let toastTimer;
+
+      function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast');
+        t.className = `show ${type}`;
+        document.getElementById('toastMsg').textContent = msg;
+        t.querySelector('.toast-icon').textContent = type === 'success' ? '✓' : '!';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.className = '';
+        }, 2800);
+      }
+
+      // ============================================================
+      // START
+      // ============================================================
+      init();
+    </script>
+
+  </body>
+
+</html>
